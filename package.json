@@ -70,7 +70,7 @@
     "url": "https://github.com/indraai/deva.support/issues"
   },
   "homepage": "https://deva.world/devas/support",
-  "devDependencies": {
+  "dependencies": {
     "@indra.ai/deva": "^1.67.26"
   },
   "data": {

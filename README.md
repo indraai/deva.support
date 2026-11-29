@@ -1,6 +1,6 @@
 # Support Deva
 
-Support Deva is the support agent for Indra.ai and Deva.world. Its agent key is `support`. It manages the Support features in Deva.world. The package entry (`index.js`) exports a ready Deva with empty `func`, `methods`, and `listeners`. The support, list, status, info, devas, and help methods live in `feature/methods.js` and are bound at runtime by the feature loader.
+Support Deva is the support agent for Indra.ai and Deva.world. Its agent key is `support`. It manages the Support features in Deva.world. The package entry (`index.js`) exports a ready Deva with empty `func`, `methods`, and `listeners`. The list, status, info, devas, and help methods live in `feature/methods.js` and are bound at runtime by the feature loader. To view the support client, concerns, and masked globals, ask `#services feature:support`.
 
 ## Requirements
 
@@ -42,9 +42,7 @@ Support Deva reads two features from the client you pass to `init()`. The featur
 	},
 	"support": {
 		"concerns": [],
-		"global": {
-			"restricted": ["password", "secret", "token", "uri", "machine", "hostname"]
-		}
+		"global": {}
 	}
 }
 ```
@@ -57,8 +55,8 @@ import pkg from '@indra.ai/deva.support/package.json' with {type:'json'};
 const devas = {support: pkg.VLA}; // goes in features.license.devas
 ```
 
-- `support.concerns` is an array of concern strings. The `support(packet)` feature method returns that array as `data` and lists it in the parsed view. If it is omitted, Deva Core stores the default no-concerns message instead of an array.
-- `support.global` is an object of global entries keyed by name. The `support(packet)` feature method walks its properties, skips the `restricted` array, and writes `::begin:global:<key>:<id>` and `::end:global:<key>:<id>` (using `item.id || key`) around each entry. Any field whose lowercase name is listed in `support.global.restricted` has its value masked as `*******`. If `global` is omitted, Deva Core stores the default no-global message instead of an object.
+- `support.concerns` is an array of concern strings. Deva Core stores them on the support feature at init. If it is omitted, Deva Core stores the default no-concerns message instead of an array. To list them in a parsed view with the client and masked globals, ask `#services feature:support`.
+- `support.global` is an object of global entries keyed by name. If `global` is omitted, Deva Core stores the default no-global message instead of an object. To print this object with restricted values masked, ask `#services feature:support`.
 - `support.methods` is how the feature loader binds `feature/methods.js` at init. Import the file and set it here, as shown under Feature methods. If it is omitted, Support Deva still comes online, and `this.methods` stays empty.
 
 ## Load it
@@ -91,7 +89,7 @@ If the agent license check fails, Deva Core prompts the message, stops the Deva,
 
 ## Feature methods
 
-`feature/methods.js` exports `support`, `list`, `status`, `info`, `devas`, and `help`. It does not export `features`, `zones`, `actions`, or `contexts`. The feature loader binds the exported methods at runtime from `client.features.support.methods` onto the Deva's `methods`. `index.js` itself sets `methods: {}`.
+`feature/methods.js` exports `list`, `status`, `info`, `devas`, and `help`. It does not export `support`, `features`, `zones`, `actions`, or `contexts`. The feature loader binds the exported methods at runtime from `client.features.support.methods` onto the Deva's `methods`. `index.js` itself sets `methods: {}`.
 
 ```js
 import SupportDeva from '@indra.ai/deva.support';
@@ -127,9 +125,7 @@ const client = {
 		},
 		support: {
 			concerns: [],
-			global: {
-				restricted: ['password', 'secret', 'token', 'uri', 'machine', 'hostname'],
-			},
+			global: {},
 			methods: featureMethods,
 		},
 	},
@@ -142,7 +138,6 @@ After `init`, call the bound methods on `SupportDeva.methods`.
 
 | Method | What it does |
 | --- | --- |
-| `support(packet)` | Sets the feature context, reads `this.support()`, and builds a Feecting view of the client, the concerns list, and each entry in the `support.global` object (skipping `restricted`). Global begin and end tags use the property `key` and `item.id || key`, and any field listed in `support.global.restricted` is masked as `*******`. The client end tag uses `support.client_id`. It then asks Feecting to parse that view (`#feecting parse`) and returns `{text, html, data}`, where `data` is `support.concerns`. If the Feecting parse fails, it returns `this.err(err, packet, reject)`. |
 | `list(packet)` | Reads `packet.q.meta.params[1]` against the allowlist (`contexts`, `features`, `zones`, `actions`, `states`, `intents`, `beliefs`). For a non-allowlisted item it resolves `{text: 'Invalid list item: <item>', html: '<p>Invalid list item: <item></p>', data: false}` (using `(none)` when omitted). For an allowlisted item it calls `this[item]()`, lists the keys of the returned `value` object, asks Feecting to parse the listing with `::begin`/`::end:<agent.key>:<params[1]>:<packet.id.uid>`, and returns `{text, html, data}`. If the Feecting parse fails, it returns `this.err(err, packet, reject)`. |
 | `status(packet)` | Sets the support zone, then the status feature, action, state, and context, and returns `Promise.resolve(this.status())`. `this.status()` is the string `Support Deva active since <date>`. |
 | `info(packet)` | Sets the support zone, then the info feature, action, state, and context, and returns `Promise.resolve({text: 'See data', html: '<p>See data</p>', data: this.info()})`. |
@@ -150,7 +145,7 @@ After `init`, call the bound methods on `SupportDeva.methods`.
 | `help(packet)` | Calls `this.help(packet.q.text, this.info().dir)` to load the help file, asks Feecting to parse it, and returns `{text, html, data}`. If the help load or the Feecting parse fails, it returns `this.err(err, packet, reject)`. |
 
 
-The success paths for `support`, `list`, `devas`, and `help` need Feecting.
+The success paths for `list`, `devas`, and `help` need Feecting. To view the support client, concerns, and masked globals, ask `#services feature:support`.
 
 ## Help
 
@@ -160,7 +155,7 @@ Help lives in Feecting files. `help/main.feecting` is the main help page, with t
 
 | Name | Kind | What it does |
 | --- | --- | --- |
-| `support`, `list`, `status`, `info`, `devas`, `help` | feature methods | The methods in `feature/methods.js`, bound at runtime from `client.features.support.methods`. |
+| `list`, `status`, `info`, `devas`, `help` | feature methods | The methods in `feature/methods.js`, bound at runtime from `client.features.support.methods`. |
 | `translate`, `parse`, `process` | utils | Each returns its input trimmed. |
 | `onReady` | lifecycle | Reads `this.info().VLA` and prompts `✅ Support Deva Ready > VLA:45323842993175615300`. |
 | `onError` | lifecycle | Prompts `💣 ERROR!`, logs the error, and returns `reject(err)` or `Promise.reject(err)`. |
@@ -191,10 +186,8 @@ The tests build a stub client in code from the core VLA in `@indra.ai/deva/packa
 - support status returns the active-since string
 - support utils answer with trimmed text
 - support help pages match the files and carry the package license
-- `feature/methods.js` exports only `support`, `list`, `status`, `info`, `devas`, and `help`
+- `feature/methods.js` exports only `list`, `status`, `info`, `devas`, and `help`
 - feature methods from `feature/methods.js` load at runtime
-- `methods.support` returns the parsed concerns, id end tags, and masks restricted global fields as `*******`
-- `methods.support` routes a question rejection through `this.err`
 - `methods.list` returns the parsed listing and keeps `params[1]` in the end tag
 - `methods.list` routes a question rejection through `this.err` without hanging
 - `methods.list` resolves an invalid item message for non-allowlisted items
@@ -212,7 +205,7 @@ The tests build a stub client in code from the core VLA in `@indra.ai/deva/packa
 | --- | --- |
 | `index.js` | The Support Deva: utils, empty `func`, `methods`, and `listeners`, and the `onReady` and `onError` hooks. |
 | `package.json` | Package info, the package VLA, and the agent and vars data under `data`. |
-| `feature/methods.js` | The `support`, `list`, `status`, `info`, `devas`, and `help` feature methods that the feature loader binds at runtime. |
+| `feature/methods.js` | The `list`, `status`, `info`, `devas`, and `help` feature methods that the feature loader binds at runtime. |
 | `help/main.feecting` | The main help page and the license block. |
 | `help/corpus.feecting` | The help corpus. |
 | `index.test.js` | The tests. |

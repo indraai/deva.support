@@ -21,7 +21,7 @@ const DIR = dirname(fileURLToPath(import.meta.url));
 const STAGES = ['start', 'enter', 'done', 'ready'];
 const TIERS = ['md5', 'sha256', 'sha512'];
 const PLACEHOLDER = /::[a-z-]+::|\{\{profile\.[a-z]+\}\}/;
-const FEATURE_KEYS = ['support', 'list', 'status', 'info', 'devas', 'help'];
+const FEATURE_KEYS = ['list', 'status', 'info', 'devas', 'help'];
 const REMOVED_KEYS = ['features', 'zones', 'actions', 'contexts'];
 
 const digest = (data, algo) => createHash(algo).update(JSON.stringify(data)).digest('base64');
@@ -69,15 +69,11 @@ const client = (agentVLA = pkg.VLA, methods = false) => ({
 				support: structuredClone(agentVLA),
 			},
 		},
-    support: {
-      concerns: ['a support concern'],
-      global: {
-        restricted: ['uri', 'password', 'secret', 'token'],
-        smoke: {id: 'g1', text: 'ok', token: 'top-secret-value'},
-        secret: 'top-secret-scalar',
-      },
-      methods: methods || undefined,
-    },
+		support: {
+			concerns: ['a support concern'],
+			global: {},
+			methods: methods || undefined,
+		},
 	},
 });
 
@@ -103,7 +99,6 @@ async function withMutedLog(fn) {
 }
 
 let FEATURE = null;
-let featureReady = false;
 
 after(async () => {
 	if (SUPPORT._active) await SUPPORT.stop();
@@ -225,63 +220,6 @@ test('feature methods from feature/methods.js load at runtime', async () => {
 	assert.equal(typeof data.ready, 'number', 'feature instance reaches ready');
 	for (const key of FEATURE_KEYS) assert.equal(typeof FEATURE.methods[key], 'function', `the feature loader binds ${key}`);
 	for (const key of REMOVED_KEYS) assert.equal(typeof FEATURE.methods[key], 'undefined', `${key} is not bound`);
-	featureReady = true;
-});
-
-test('methods.support returns the parsed concerns and id end tags', async () => {
-  assert.ok(featureReady, 'feature instance is ready');
-  const orig = FEATURE.question.bind(FEATURE);
-  let asked = '';
-  FEATURE.question = async text => {
-    asked = String(text);
-    return parseAnswer('parsed-support', '<p>support</p>', {ok: true});
-  };
-  try {
-    const out = await FEATURE.methods.support(packet(FEATURE));
-    assert.equal(out.text, 'parsed-support');
-    assert.equal(out.html, '<p>support</p>');
-    assert.deepEqual(out.data, ['a support concern'], 'data is the support concerns');
-    assert.ok(asked.includes(`${FEATURE.askChr}feecting parse `), 'asks Feecting to parse the support view');
-    assert.ok(asked.includes('::end:global:smoke:g1'), 'global end tag uses key and item.id');
-    assert.match(asked, /::end:client:[^\n]+/, 'client end tag uses support.client_id');
-    assert.match(asked, /::end:global:smoke:g1(?:\n|$)/, 'global end tag is item.id with no hash suffix');
-    assert.ok(asked.includes('token: *******'), 'nested restricted fields are masked with *******');
-    assert.ok(asked.includes('secret: *******'), 'top-level restricted fields are masked with *******');
-    assert.ok(!asked.includes('top-secret-value'), 'nested restricted value does not leak');
-    assert.ok(!asked.includes('top-secret-scalar'), 'top-level restricted value does not leak');
-    assert.ok(!asked.includes('::begin:global:restricted:'), 'restricted list itself is not printed');
-  } finally {
-    FEATURE.question = orig;
-  }
-});
-
-test('methods.support routes a question rejection through this.err', async () => {
-	const origQuestion = FEATURE.question.bind(FEATURE);
-	const origErr = FEATURE.err.bind(FEATURE);
-	const calls = [];
-	FEATURE.question = async () => {
-		throw new Error('feecting-parse-fail');
-	};
-	FEATURE.err = (err, pkt, reject) => {
-		calls.push({message: err.message, hasPacket: !!pkt, hasReject: typeof reject === 'function'});
-		return origErr(err, pkt, reject);
-	};
-	try {
-		await withMutedLog(async () => {
-			await assert.rejects(
-				FEATURE.methods.support(packet(FEATURE)),
-				err => err.message === 'feecting-parse-fail',
-				'support rejects with the question error'
-			);
-		});
-		assert.equal(calls.length, 1, 'this.err is called once');
-		assert.equal(calls[0].message, 'feecting-parse-fail');
-		assert.equal(calls[0].hasPacket, true, 'this.err receives the packet');
-		assert.equal(calls[0].hasReject, true, 'this.err receives reject');
-	} finally {
-		FEATURE.question = origQuestion;
-		FEATURE.err = origErr;
-	}
 });
 
 test('methods.list returns the parsed listing and keeps params[1] in the end tag', async () => {

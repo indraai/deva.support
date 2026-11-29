@@ -6,66 +6,6 @@
 
 export default {
 	/**************
-	method: support
-	params: packet
-	describe: The global support feature that installs with every agent
-	***************/
-	support(packet) {
-		return new Promise((resolve, reject) => {
-			const support = this.support();
-			const agent = this.agent();
-
-			const global = [];
-			const {restricted} = support.global
-			for (let key in support.global) {
-				if (key === 'restricted') continue; // continue if key restricted.
-				
-				const item = support.global[key];
-				if (item && typeof item === 'object') {
-					const blockId = item.id || key;
-					global.push(`::begin:global:${key}:${blockId}`);
-					for (let x in item) {
-						const val = restricted.find(r => r === x.toLowerCase()) ? '*******' : item[x];
-						global.push(`${x}: ${val}`);
-					}
-					global.push(`::end:global:${key}:${blockId}`);
-				} else {
-					const val = restricted.find(r => r === key.toLowerCase()) ? '*******' : item;
-					global.push(`${key}: ${val}`);
-				}
-			}
-
-			const concerns = [];
-			support.concerns.forEach((item, index) => {
-				concerns.push(`${index + 1}. ${item}`);
-			})
-
-			const info = [
-				'::BEGIN:SUPPORT',
-				'### Client',
-				`::begin:client:${support.client_id}`,
-				`id: ${support.client_id}`,
-				`client: ${support.client_name}`,
-				'**concerns**',
-				concerns.join('\n'),
-				`::end:client:${support.client_id}`,
-				'### Global',
-				global.join('\n'),
-				'::END:SUPPORT',
-			].join('\n');
-			this.question(`${this.askChr}feecting parse ${info}`).then(feecting => {
-				return resolve({
-					text: feecting.a.text,
-					html: feecting.a.html,
-					data: support.concerns,
-				});
-			}).catch(err => {
-				return this.err(err, packet, reject);
-			})
-		});
-	},
-
-	/**************
 	name: list
 	describe: Get a listing of items from the Deva Core Contexts, Features, Actions, States.
 	params: item

@@ -1,5 +1,7 @@
 # Support Deva
 
+[![npm](https://img.shields.io/npm/v/@indra.ai/deva.support)](https://www.npmjs.com/package/@indra.ai/deva.support) [![Tests](https://github.com/indraai/deva.support/actions/workflows/test.yml/badge.svg)](https://github.com/indraai/deva.support/actions/workflows/test.yml)
+
 Support Deva is the support agent for Indra.ai and Deva.world. Its agent key is `support`. It manages the Support features in Deva.world. The package entry (`index.js`) exports a ready Deva with empty `func`, `methods`, and `listeners`. The list, status, info, devas, and help methods live in `feature/methods.js` and are bound at runtime by the feature loader. To view the support client, concerns, and masked globals, ask `#services feature:support`.
 
 ## Requirements

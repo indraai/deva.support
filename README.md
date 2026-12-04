@@ -141,8 +141,8 @@ After `init`, call the bound methods on `SupportDeva.methods`.
 | Method | What it does |
 | --- | --- |
 | `list(packet)` | Reads `packet.q.meta.params[1]` against the allowlist (`contexts`, `features`, `zones`, `actions`, `states`, `intents`, `beliefs`). For a non-allowlisted item it resolves `{text: 'Invalid list item: <item>', html: '<p>Invalid list item: <item></p>', data: false}` (using `(none)` when omitted). For an allowlisted item it calls `this[item]()`, lists the keys of the returned `value` object, asks Feecting to parse the listing with `::begin`/`::end:<agent.key>:<params[1]>:<packet.id.uid>`, and returns `{text, html, data}`. If the Feecting parse fails, it returns `this.err(err, packet, reject)`. |
-| `status(packet)` | Sets the support zone, then the status feature, action, state, and context, and returns `Promise.resolve(this.status())`. `this.status()` is the string `Support Deva active since <date>`. |
-| `info(packet)` | Sets the support zone, then the info feature, action, state, and context, and returns `Promise.resolve({text: 'See data', html: '<p>See data</p>', data: this.info()})`. |
+| `status(packet)` | Sets the support zone, then the status feature, action, state, and returns `Promise.resolve(this.status())`. `this.status()` is the string `Support Deva active since <date>`. |
+| `info(packet)` | Sets the support zone, then the info feature, action, state, and returns `Promise.resolve({text: 'See data', html: '<p>See data</p>', data: this.info()})`. |
 | `devas(packet)` | Builds a Feecting menu of `this.devas`, with a hidden block for `{{profile.color}}`, `{{profile.bgcolor}}`, `{{profile.background}}`, and `{{profile.copyright}}`. It asks Feecting to parse that view and returns `{text, html, data}`. If the Feecting parse fails, it returns `this.err(err, packet, reject)`. |
 | `help(packet)` | Calls `this.help(packet.q.text, this.info().dir)` to load the help file, asks Feecting to parse it, and returns `{text, html, data}`. If the help load or the Feecting parse fails, it returns `this.err(err, packet, reject)`. |
 

@@ -8,7 +8,7 @@ Support Deva is the support agent for Indra.ai and Deva.world. Its agent key is 
 
 - Node.js with npm. Support Deva's `package.json` sets no `engines`. Deva Core declares `"node": ">=22"` and `"npm": ">=9.5.1"` in its own `package.json`.
 - A project with `"type": "module"` in its `package.json`. Support Deva is an ES module.
-- `@indra.ai/deva` (Deva Core). A running app needs Deva Core on the host; this package does not declare a production dependency on it.
+- `@indra.ai/deva` (Deva Core). A running app needs Deva Core on the host.
 
 ## Install
 
@@ -70,7 +70,7 @@ const support = await SupportDeva.init(client); // client data provided by your 
 console.log(support.id.uid);
 ```
 
-When the license checks pass, Support Deva walks start, enter, done and ready. In `onReady` it reads `this.info().VLA` and prompts `✅ Support Deva Ready > VLA:45323842993175615300`.
+When the license checks pass, Support Deva walks start, enter, done and ready. In `onReady` it reads `this.info().VLA` and prompts `✅ Support Deva Ready > VLA:31638507612897539909`.
 
 To shut it down:
 
@@ -159,7 +159,7 @@ Help lives in Feecting files. `help/main.feecting` is the main help page, with t
 | --- | --- | --- |
 | `list`, `status`, `info`, `devas`, `help` | feature methods | The methods in `feature/methods.js`, bound at runtime from `client.features.support.methods`. |
 | `translate`, `parse`, `process` | utils | Each returns its input trimmed. |
-| `onReady` | lifecycle | Reads `this.info().VLA` and prompts `✅ Support Deva Ready > VLA:45323842993175615300`. |
+| `onReady` | lifecycle | Reads `this.info().VLA` and prompts `✅ Support Deva Ready > VLA:31638507612897539909`. |
 | `onError` | lifecycle | Prompts `💣 ERROR!`, logs the error, and returns `reject(err)` or `Promise.reject(err)`. |
 
 The `vars` in `package.json` hold the prompt `messages`, an empty `ask.history` array, and an empty `context` object. `func`, `methods`, and `listeners` in `index.js` start as empty objects. Support Deva has no `onInit` or `onStop` of its own.

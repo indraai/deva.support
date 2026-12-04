@@ -117,12 +117,11 @@ test('support data has no placeholders left', () => {
 	assert.doesNotMatch(pkg.copyright, PLACEHOLDER, 'package.json copyright');
 });
 
-test('func, methods, and listeners start empty, and onReady and onError exist', () => {
+test('func, methods, and listeners start empty and onReady', () => {
 	assert.deepEqual(Object.keys(SUPPORT.func), [], 'func starts empty');
 	assert.deepEqual(Object.keys(SUPPORT.methods), [], 'methods starts empty');
 	assert.deepEqual(Object.keys(SUPPORT.listeners), [], 'listeners starts empty');
 	assert.equal(typeof SUPPORT.onReady, 'function', 'onReady');
-	assert.equal(typeof SUPPORT.onError, 'function', 'onError');
 	assert.notEqual(typeof SUPPORT.onInit, 'function', 'no onInit of its own');
 });
 

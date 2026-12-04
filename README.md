@@ -160,7 +160,6 @@ Help lives in Feecting files. `help/main.feecting` is the main help page, with t
 | `list`, `status`, `info`, `devas`, `help` | feature methods | The methods in `feature/methods.js`, bound at runtime from `client.features.support.methods`. |
 | `translate`, `parse`, `process` | utils | Each returns its input trimmed. |
 | `onReady` | lifecycle | Reads `this.info().VLA` and prompts `✅ Support Deva Ready > VLA:31638507612897539909`. |
-| `onError` | lifecycle | Prompts `💣 ERROR!`, logs the error, and returns `reject(err)` or `Promise.reject(err)`. |
 
 The `vars` in `package.json` hold the prompt `messages`, an empty `ask.history` array, and an empty `context` object. `func`, `methods`, and `listeners` in `index.js` start as empty objects. Support Deva has no `onInit` or `onStop` of its own.
 
@@ -180,7 +179,7 @@ The tests build a stub client in code from the core VLA in `@indra.ai/deva/packa
 
 - support builds as a Deva and waits offline before init
 - support data has no placeholders left
-- `func`, `methods`, and `listeners` start empty, and `onReady` and `onError` exist
+- `func`, `methods`, and `listeners` start empty, and `onReady` exists
 - support comes online and walks to ready
 - support info matches the package
 - support agent matches the package
@@ -205,7 +204,7 @@ The tests build a stub client in code from the core VLA in `@indra.ai/deva/packa
 
 | File | What it holds |
 | --- | --- |
-| `index.js` | The Support Deva: utils, empty `func`, `methods`, and `listeners`, and the `onReady` and `onError` hooks. |
+| `index.js` | The Support Deva: utils, empty `func`, `methods`, and `listeners`, and the `onReady` hook. |
 | `package.json` | Package info, the package VLA, and the agent and vars data under `data`. |
 | `feature/methods.js` | The `list`, `status`, `info`, `devas`, and `help` feature methods that the feature loader binds at runtime. |
 | `help/main.feecting` | The main help page and the license block. |

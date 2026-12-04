@@ -86,7 +86,6 @@ function parseAnswer(text = 'parsed', html = '<p>ok</p>', data = {ok: true}) {
 	return {a: {text, html, data}};
 }
 
-// Support Deva onError console.logs every error that this.err hands it.
 // the error-path tests throw on purpose, so mute console.log while they run.
 async function withMutedLog(fn) {
 	const orig = console.log;

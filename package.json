@@ -73,6 +73,15 @@
   "dependencies": {
     "@indra.ai/deva": "^1.68.4"
   },
+  "eslintConfig": {
+    "parserOptions": {
+      "ecmaVersion": 6
+    }
+  },
+  "engines": {
+    "npm": ">=9.5.1",
+    "node": ">=22"
+  },
   "data": {
     "agent": {
       "id": "31638507612897539909",
